@@ -246,11 +246,13 @@ final class ControlStore {
         return ip == null ? null : "http://" + ip + ":" + PORT;
     }
 
-    /** the one link for the phone, at home and away: Tailscale's (kept while it reconnects), else the home one */
+    /** the one link for the phone, at home and away: the home one (Tailscale carries the home network out, a subnet
+     *  route on one TV), else Tailscale's (kept while it reconnects) when this TV is off the home network */
     static String phoneUrl(Context c) {
         String ts = tailscaleUrl();
         if (ts != null) prefs(c).edit().putString("tailscale_url", ts).apply();
         else ts = prefs(c).getString("tailscale_url", null);
-        return ts != null ? ts : url();
+        String home = url();
+        return home != null ? home : ts;
     }
 }
