@@ -36,9 +36,9 @@ android {
         }
     }
 
-    // the page is built by ../../src/build.py into dist/
+    // only what the app opens (copyPage below), and the Thmanyah fonts it shares with the home app
     sourceSets {
-        main { assets.srcDirs = ['../../dist', '../../assets/shared', '../launcher/src/main/assets', '../../assets'] }   // page, teams-ar.json, Thmanyah fonts, backgrounds/
+        main { assets.srcDirs = ["$buildDir/generated/page", '../launcher/src/main/assets'] }
     }
 
     compileOptions {
@@ -46,3 +46,13 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 }
+
+// the page (built by ../../src/build.py into dist/), the phone page and what they show without the internet. The whole
+// folders used to go in, with the stand-alone urtv.html the TV never opens: 2.6 of the 6.3 MB to download
+def copyPage = tasks.register('copyPage', Copy) {
+    from('../../dist') { include 'tv.html' }
+    from('../../assets/shared') { include 'control.html', 'control-icon.png', 'teams-ar.json' }
+    from('../../assets') { include 'fonts/**', 'logos/**', 'watch/**', 'backgrounds/**' }
+    into "$buildDir/generated/page"
+}
+preBuild.dependsOn copyPage

@@ -10,7 +10,7 @@ on:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # Playwright 1.56 has no Chromium for the newer image
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

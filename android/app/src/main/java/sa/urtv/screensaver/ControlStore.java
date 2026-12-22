@@ -116,6 +116,7 @@ final class ControlStore {
                 if (v != null) o.put(s, new JSONObject("{\"v\":" + v + "}").get("v"));
             }
             o.put(KEY_QURAN, p.getBoolean(KEY_QURAN, false));
+            o.put("quranCard", p.getBoolean(KEY_QURAN, false) && p.contains("quranBox"));   // it covers the cards
             o.put("gameAsk", p.getLong("gameAsk", 0));   // the PlayStation was locked and someone asked
             o.put("gameUsed", p.getString("gameUsed", ""));
             try { o.put("selftest", new JSONObject(p.getString("selftest", "{}"))); } catch (Exception ignored) { }   // today's minutes on the PlayStation: "date:seconds"
@@ -198,7 +199,14 @@ final class ControlStore {
 
     /** on or off from a household moment (ClockSync): every TV's window follows at that same moment */
     static void setQuran(Context c, boolean on, long at) {
-        prefs(c).edit().putLong("quranAt", at).putBoolean(KEY_QURAN, on).apply();
+        prefs(c).edit().remove("quranBox").putLong("quranAt", at).putBoolean(KEY_QURAN, on).apply();
+    }
+
+    /** the Haram's broadcast by itself (Friday, Taraweeh): in the cards' place, which the screen page gives as shares of
+     *  the screen («left,top,width,height»); null: the size and place chosen on the phone page */
+    static void setQuranCard(Context c, boolean on, String box) {
+        if (!on || box == null) { setQuran(c, on); return; }
+        prefs(c).edit().putString("quranBox", box).putLong("quranAt", ClockSync.now()).putBoolean(KEY_QURAN, true).apply();
     }
 
     static boolean quran(Context c) {

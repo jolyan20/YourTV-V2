@@ -148,6 +148,11 @@ final class QuranWindow {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width, width * 9 / 16, g);
         int mx = (int) (root.getWidth() * 0.03f), my = (int) (root.getHeight() * 0.035f);
         lp.setMargins(mx, my, mx, my);
+        float[] box = fixed == null ? cardBox(c) : null;
+        if (box != null) {   // the Haram's broadcast by itself: over the cards, to their edges
+            lp = new FrameLayout.LayoutParams(Math.round(box[2] * root.getWidth()), Math.round(box[3] * root.getHeight()), Gravity.TOP | Gravity.LEFT);
+            lp.setMargins(Math.round(box[0] * root.getWidth()), Math.round(box[1] * root.getHeight()), 0, 0);
+        }
         root.addView(w, lp);
         // YouTube's own player (IFrame API), kept in step with the other TVs: a set video sits at the place the
         // household clock gives it; the live stream follows the leading TV, which tells its place every 2 s
@@ -177,6 +182,16 @@ final class QuranWindow {
                 .replace("__T0__", String.valueOf(t0)).replace("__LEAD__", ClockSync.leader ? "true" : "false");
             w.post(() -> { if (player == w) w.loadDataWithBaseURL(ORIGIN, page, "text/html", "utf-8", null); });
         }).start();
+    }
+
+    /** the cards' place on the screen page (ControlStore.setQuranCard), or null when it is not wanted there or makes no sense */
+    private static float[] cardBox(Context c) {
+        String[] v = ControlStore.prefs(c).getString("quranBox", "").split(",");
+        if (v.length != 4) return null;
+        float[] f = new float[4];
+        try { for (int i = 0; i < 4; i++) f[i] = Float.parseFloat(v[i]); } catch (NumberFormatException e) { return null; }
+        boolean fits = f[0] >= 0 && f[1] >= 0 && f[2] >= 0.15f && f[3] >= 0.15f && f[0] + f[2] <= 1.01f && f[1] + f[3] <= 1.01f;
+        return fits ? f : null;
     }
 
     /** The channel's live video id, from its /live page; null when offline or not live. */

@@ -1,0 +1,16 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');const src=fs.readFileSync('src/template.html','utf8').replace(/\r\n/g,'\n');
+const cut=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
+const code=cut('let HARAM_HELD','let RAM_CACHE');
+function tv(o={}){let posts=[],store={};const c={fetch:(u,q)=>{const b=JSON.parse(q.body);posts.push(b);c.CTRL.quran=b.on;c.CTRL.quranCard=b.on&&!!b.box;return Promise.resolve()},loadControl(){},KAHF_AUDIO:null,ADHAN_ACTIVE:false,DUA_UNTIL:0,CONFIG:{widget:false},_Q:new URLSearchParams(o.home?'home=1':''),CTRL:{quran:false},DISP:()=>({autoQuran:o.off?false:true}),
+ document:{querySelector:()=>({getBoundingClientRect:()=>({left:25,top:11,width:448,height:305})})},innerWidth:960,innerHeight:540,computePrayers:()=>({Dhuhr:'12:20',Isha:'19:00'}),hm2m:s=>{const[a,b]=s.split(':');return a*60+ +b},now:[12,0],weekdayOf:()=>c.day||'Fri',riyadhParts:()=>({h:c.now[0],mi:c.now[1]}),todayKey:()=>c.key||'d1',hijriMonthNow:()=>c.month||7,localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v}},console};
+ vm.createContext(c);vm.runInContext(code+';globalThis.go=autoQuran;globalThis.hold=()=>{HARAM_HELD=true;haramLive(false)}',c);return{c,posts,at(h,m){c.now=[h,m];c.go()}}}
+let t=tv();t.at(12,0);assert.equal(t.posts.length,0);t.at(12,5);assert.equal(t.posts.length,1);assert(t.posts[0].on);assert.deepEqual([...t.posts[0].box],[.026,.0204,.4667,.5648]);
+t.at(12,6);assert.equal(t.posts.length,1);t.at(13,10);assert.equal(t.posts.length,2);assert(!t.posts[1].on);console.log('PASS Friday: on 15 minutes before the prayer in the cards place, off 50 after it');
+t=tv();t.at(12,5);t.c.hold();t.c.ADHAN_ACTIVE=true;assert(!t.c.CTRL.quran);t.at(12,21);assert(!t.c.CTRL.quran);t.c.ADHAN_ACTIVE=false;t.c.DUA_UNTIL=Date.now()+60000;t.at(12,25);assert(!t.c.CTRL.quran);t.c.DUA_UNTIL=0;t.at(12,26);assert(t.c.CTRL.quran);t.at(13,10);assert(!t.c.CTRL.quran);console.log('PASS the broadcast gives way to the adhan and its dua, comes back, and ends on time');
+t=tv();t.at(12,5);t.c.CTRL.quran=false;t.at(12,30);assert(!t.c.CTRL.quran);assert.equal(t.posts.length,1);console.log('PASS closed by hand: it stays closed');
+t=tv();t.c.CTRL.quran=true;t.at(12,5);assert.equal(t.posts.length,0);t.at(13,10);assert.equal(t.posts.length,0);console.log('PASS a stream already on by hand is left as it is');
+t=tv();t.c.ADHAN_ACTIVE=true;t.at(12,20);assert.equal(t.posts.length,0);t.c.ADHAN_ACTIVE=false;t.at(12,26);assert.equal(t.posts.length,1);console.log('PASS it waits for an adhan already playing');
+t=tv({off:1});t.at(12,10);assert.equal(t.posts.length,0);console.log('PASS off on the phone page: nothing');
+t=tv();t.c.day='Sat';t.at(12,10);assert.equal(t.posts.length,0);t.c.month=9;t.at(19,0);assert(t.c.CTRL.quran);t.at(21,31);assert(!t.c.CTRL.quran);console.log('PASS Saturday nothing; Taraweeh in Ramadan on and off');
+let stopped=0;t=tv();t.c.KAHF_AUDIO={pause(){stopped++}};t.at(12,5);assert.equal(stopped,1);assert.equal(t.c.KAHF_AUDIO,null);console.log('PASS the recitation stops when the broadcast begins');
+t=tv({home:1});t.at(12,10);assert.equal(t.posts.length,0);console.log('PASS the launcher page leaves it to the screensaver');

@@ -153,7 +153,10 @@ final class ControlServer implements Runnable {
             if ("/api/autoquran".equals(path)) {   // the screensaver page: the Makkah stream for Jumu'ah and Taraweeh
                 if (!from.isLoopbackAddress()) { reply(s, 403, "text/plain", "local only", false); return; }
                 if ("OPTIONS".equals(method)) { reply(s, 204, "text/plain", "", true); return; }
-                ControlStore.setQuran(app, new JSONObject(new String(body, StandardCharsets.UTF_8)).optBoolean("on"));
+                JSONObject a = new JSONObject(new String(body, StandardCharsets.UTF_8));
+                JSONArray b = a.optJSONArray("box");   // where the cards are on the page, as shares of the screen
+                ControlStore.setQuranCard(app, a.optBoolean("on"), b == null || b.length() != 4 ? null
+                    : b.optDouble(0) + "," + b.optDouble(1) + "," + b.optDouble(2) + "," + b.optDouble(3));
                 reply(s, 200, "application/json", "{\"ok\":true}", true); return;
             }
             if ("/api/adhanvolume".equals(path)) {   // the screensaver page: the adhan at its own level, then back

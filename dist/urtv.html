@@ -640,7 +640,7 @@ html:not(.widget) .bottom,html:not(.widget) .bottom.fam{grid-column:1/13;grid-ro
 .mrow{width:100%;margin:0;display:block;flex:1;min-height:0}.match-board{height:100%;display:flex;flex-direction:column;align-items:stretch;text-align:center;direction:rtl;gap:.4vh}.league-name{height:2.8vh;display:flex;align-items:center;justify-content:center;gap:.4vw;font-size:.95vw;color:var(--gold)}.league-name img{width:2vw;height:2.4vh;object-fit:contain}.match-state{font-size:.85vw;line-height:1.4;min-height:3vh;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3vw}.match-state.live{color:#71da98}.match-state.off{color:#f0a36b}.match-teams{display:grid;grid-template-columns:1fr 1fr;gap:.6vw;flex:1;min-height:0}.match-team{display:grid;grid-template-rows:3vh 5.5vh 3vh;align-items:center;justify-items:center;min-width:0}.match-team b{font-size:1vw;line-height:1.2;max-width:100%;overflow:hidden}.match-team img{height:5vh;width:5vw;object-fit:contain}.match-team strong{font-size:1.6vw;font-weight:500}.match-grid{display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1vh 1vw;height:100%;list-style:none;padding:0!important;margin:0}.week li.match-cell{display:block;padding:.5vh .6vw;border:1px solid #dcb86f22;border-radius:8px;min-height:0;overflow:hidden}.match-grid .match-team{grid-template-rows:2.7vh 4vh 2.7vh}.match-grid .match-team img{height:3.8vh}.match-grid .match-state{font-size:.8vw;min-height:2.7vh}.match-grid .league-name{font-size:.9vw;height:2.3vh}.match-grid .match-team strong{font-size:1.35vw}.match-grid .match-team b{font-size:.9vw}.none-week{font-size:1vw;text-align:center;padding:2vh 0}
 .sandglass{width:1.2em;height:1.4em;vertical-align:middle}.sand-stream{animation:sand-fall .7s linear infinite}.sand-top{animation:sand-empty 6s linear infinite;transform-box:fill-box;transform-origin:center bottom}.sand-bottom{animation:sand-full 6s linear infinite;transform-box:fill-box;transform-origin:center bottom}@keyframes sand-fall{to{stroke-dashoffset:-6}}@keyframes sand-empty{0%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes sand-full{0%,100%{transform:scaleY(.1)}95%{transform:scaleY(1)}}
 .msgbox.on{display:flex;flex-direction:column;align-items:stretch;gap:1.6vh;direction:rtl;width:54vw}.message-heading{display:flex;align-items:center;gap:.8vw;font-size:1.7vw;color:var(--gold);border-bottom:1px solid #dcb86f44;padding-bottom:1vh}.message-divider{opacity:.4}.msgbox .m-tx{font-size:2.4vw;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}.message-sender{font-size:1.15vw;color:#d6cbb6;border-top:1px solid #ffffff22;padding-top:1vh}.msgbox[data-kind="urgent"]{animation:none}
-.remote-focus{outline:3px solid #f5d17b;outline-offset:2px}.week.adhan-playing #wbody,.week.adhan-playing #card-dots,.week.adhan-playing #kick{visibility:hidden}.week.adhan-playing #adhan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:#000;border-radius:inherit;overflow:hidden;z-index:8;font-size:2vw}.adhan-local-video{width:100%;height:100%;object-fit:contain}.week.adhan-playing audio{display:none}
+.remote-focus{outline:3px solid #f5d17b;outline-offset:2px}.week.adhan-playing #wbody,.week.adhan-playing #card-dots,.week.adhan-playing #kick{visibility:hidden}.week.adhan-playing #adhan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:#000;border-radius:inherit;overflow:hidden;z-index:8;font-size:2vw}.adhan-local-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.week.adhan-playing audio{display:none}
 html.widget .v2-kids,html.widget .v2-series,html.sleep .v2-kids,html.sleep .v2-series{display:none}
 
 html:not(.widget) .bottom>#p-occ,html:not(.widget) .bottom>#p-fam,html:not(.widget) .bottom.fam>#p-fam{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}
@@ -869,6 +869,8 @@ html:not(.widget) .v2-show .series-copy .release-date{display:none}
 .dots{gap:1.3vh}
 .dots i{width:1.25vh;height:1.25vh;min-width:9px;min-height:9px}
 .dots i.on{height:3.4vh}
+/* the Haram's broadcast in the cards' place (the app's player lies over them): a message goes beside it */
+html.qcard .week{visibility:hidden}html.qcard .msgbox{left:75%;width:45vw}
 /* the dua after the adhan: over the card, for a minute */
 .dua{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:3vh 3vw;
   border-radius:12px;background:linear-gradient(180deg,rgba(6,24,14,.97),rgba(4,16,10,.97));border:1px solid rgba(220,184,111,.65);text-align:center;direction:rtl}
@@ -1666,13 +1668,8 @@ function renderAdhan(mins){
   el.classList.add('on');
   if(mins < cur.h*60 + cur.mi + 1) playAdhan(cur);
 }
-// The Makkah adhan, once per prayer in its first minute, from the Haram's own channel (شؤون الأئمة والمؤذنين,
-// youtube.com/@Emam_moathen), played by the app in the stream's window (YouTube's player stays visible): in full,
-// or the opening takbirs only (its first 30 s). Chosen on the phone page, Fajr apart: full | takbir | off.
-const ADHAN_VIDEO = {
-  main: 'tJPNo41mOjg',   // Sheikh Ali Mulla (بروق المباسم من نداءات المواسم), picked by the household
-  fajr: 'tJPNo41mOjg',   // the same, for Fajr too (the household's choice)
-};
+// The adhan, once per prayer in its first minute: the household's own file (video or sound), in the cards' place,
+// in full or the opening takbirs only (its first 30 s). Chosen on the phone page, Fajr apart: full | takbir | off.
 let ADHAN_DONE = '', ADHAN_FINISHED = '', ADHAN_ACTIVE = false, ADHAN_STOP = null;
 function adhanMode(fajr){
   const d = DISP(), ok = m => ['full', 'takbir', 'off'].includes(m) ? m : null;
@@ -1691,30 +1688,49 @@ function playAdhan(cur){
   const audio=cur.key==='Fajr' && own('adhan-fajr') ? 'adhan-fajr' : own('adhan-main') ? 'adhan-main' : null;
   const host=document.getElementById('adhan'), week=document.querySelector('.week');
   let media=null, timer=null, finished=false;
-  const stopMedia=()=>{clearTimeout(timer);if(media){media.onended=null;media.onerror=null;media.onplaying=null;media.onwaiting=null;media.ontimeupdate=null;media.pause();media.removeAttribute('src');media.load();media=null;}};
+  const stopMedia=()=>{clearTimeout(timer);if(media){media.onended=media.onerror=media.onplaying=media.ontimeupdate=null;media.pause();media.removeAttribute('src');media.load();media=null;}};
   const finish=()=>{if(finished)return;finished=true;stopMedia();adhanVolume(false);ADHAN_ACTIVE=false;ADHAN_FINISHED=key;if(typeof showDua==='function')showDua(key);week.classList.remove('adhan-playing');host.classList.remove('on');host.replaceChildren();host.__h=null;renderPanel(false);};
   ADHAN_STOP=finish;   // «إيقاف الاختبار» on the phone
-  const start=(name,isVideo)=>{
+  // Whole, and together with the other TVs: every TV fetches the file first and starts it 2.5 s after the prayer's
+  // moment, a slow one earlier by what starting cost it last time. Only a screen opened in the middle of the adhan is
+  // put in its place, twice at most and as it starts. After that nothing moves it: it used to jump whenever it was a
+  // quarter second off, and a weak TV (the Haier) needs longer than that for one jump, so it never stopped jumping.
+  const t0=cur.t0 || (cur.h!=null && typeof prayerStart==='function' ? prayerStart(cur)+2500 : Date.now());
+  let lead=0;try{lead=Math.min(2,+localStorage.getItem('adhanLead') || 0);}catch(e){}
+  const start=(name,isVideo,from,left)=>{
     stopMedia();
     if(!name){finish();return;}
     ADHAN_ACTIVE=true;week.classList.add('adhan-playing');host.classList.add('on');host.replaceChildren();host.__h=null;
-    media=document.createElement(isVideo?'video':'audio');media.preload='auto';media.autoplay=true;media.muted=false;media.setAttribute('playsinline','');
+    media=document.createElement(isVideo?'video':'audio');media.preload='auto';media.muted=false;media.setAttribute('playsinline','');
     media.src=`http://127.0.0.1:8766/file/${name}?v=${files[name].at}`;
-    if(isVideo){media.className='adhan-local-video';host.appendChild(media);}
-    else {host.textContent='حان وقت صلاة '+prayerName(cur);host.appendChild(media);}
-    const current=media;
-    const fail=()=>{if(finished || media!==current)return;if(isVideo && audio)start(audio,false);else finish();};
+    if(isVideo)media.className='adhan-local-video';
+    host.textContent='حان وقت صلاة '+prayerName(cur);host.appendChild(media);   // the words until the picture comes
+    const current=media, late=()=>(Date.now()-t0)/1000;
+    let jumps=from?2:0, cost=.3, seen=from;
+    const wait=from?0:Math.max(0,t0-lead*1000-Date.now());
+    // stopped in the middle: on from the same place, not the end of it
+    const fail=()=>{if(finished || media!==current)return;const at=current.currentTime;if(at>1 && left)start(name,isVideo,at,left-1);else if(isVideo && audio)start(audio,false,0,3);else finish();};
+    const watch=ms=>{clearTimeout(timer);timer=setTimeout(fail,ms);};
     media.onended=finish;media.onerror=fail;
-    media.onwaiting=()=>{clearTimeout(timer);timer=setTimeout(fail,15000);};
-    // in step with the other TVs: the adhan's place is the time since its moment on the household clock
-    const t0=cur.t0 || (typeof prayerStart==='function' ? prayerStart(cur) : Date.now()), keep=()=>{const want=(Date.now()-t0)/1000;if(want>.3 && (!current.duration || want<current.duration-.5) && Math.abs(current.currentTime-want)>.25)current.currentTime=want;};
-    media.onplaying=()=>{clearTimeout(timer);keep();};
-    media.ontimeupdate=()=>{if(mode==='takbir' && current.currentTime>=30){finish();return;}keep();};
-    timer=setTimeout(fail,15000);
-    try{const play=media.play();if(play)play.catch(fail);}catch(e){fail();}
+    media.onplaying=()=>{
+      const off=late()-current.currentTime;
+      if(!jumps && wait)try{localStorage.setItem('adhanLead',Math.max(0,Math.min(2,lead+off)).toFixed(2));}catch(e){}
+      if(jumps>1 || !(Math.abs(off)>=(jumps?.5:3))){jumps=2;return;}
+      if(jumps++)cost+=off;
+      const to=Math.max(0,late()+cost);
+      if(current.duration && to>current.duration-1){jumps=2;return;}
+      seen=current.currentTime=to;
+    };
+    media.ontimeupdate=()=>{if(mode==='takbir' && current.currentTime>=30){finish();return;}if(current.currentTime>seen+.2){seen=current.currentTime;watch(15000);}};
+    const go=()=>{if(media!==current)return;try{if(from)current.currentTime=from;const play=current.play();if(play)play.catch(e=>{if(e.name!=='AbortError')fail();});}catch(e){fail();}};
+    watch(wait+20000);
+    if(wait)setTimeout(go,wait);else go();
   };
-  if(video || audio) adhanVolume(true);
-  start(video || audio,!!video);
+  if(video || audio){
+    if(CTRL.quran && CTRL.quranCard){HARAM_HELD=true;haramLive(false);}   // the broadcast gives its place to the adhan
+    adhanVolume(true);
+  }
+  start(video || audio,!!video,0,3);
 }
 // the adhan at the household's level (20 of 100 unless the phone page says otherwise), the TV's own volume after
 function adhanVolume(on){
@@ -1792,8 +1808,18 @@ function whistle1(){
 // the live Makkah stream by itself for the Friday prayer and for Taraweeh in Ramadan (Makkah's own times),
 // switched off again at the end unless it was already on; only when turned on from the phone page (it was on by
 // default, and the household found the stream playing «without being asked»)
+// The app lays its player over the page, so it is told where the cards are; whatever is started by hand keeps the size
+// and place chosen on the phone page.
+let HARAM_HELD = false;   // off for the adhan, back after its dua
+function haramLive(on){
+  if(on && KAHF_AUDIO){ KAHF_AUDIO.pause(); KAHF_AUDIO = null; }
+  const c = document.querySelector('.week').getBoundingClientRect();
+  const box = [c.left / innerWidth, c.top / innerHeight, c.width / innerWidth, c.height / innerHeight].map(x => +x.toFixed(4));
+  return fetch('http://127.0.0.1:8766/api/autoquran', {method: 'POST', body: JSON.stringify({on, box})}).then(loadControl).catch(() => {});
+}
 function autoQuran(){
-  if(CONFIG.widget || DISP().autoQuran !== true) return;
+  // the launcher's own page has no player to show it in: the screensaver starts it when it is up
+  if(CONFIG.widget || _Q.get('home') === '1' || DISP().autoQuran !== true || ADHAN_ACTIVE || Date.now() < DUA_UNTIL) return;
   let w = null;
   try{
     const mk = computePrayers(21.4225, 39.8262), m = s => hm2m(s, null), p = riyadhParts(), now = p.h*60 + p.mi;
@@ -1801,13 +1827,14 @@ function autoQuran(){
     else if(hijriMonthNow() === 9 && m(mk.Isha) != null) w = {k: todayKey() + ':tar', from: m(mk.Isha) - 5, to: m(mk.Isha) + 150};
     if(w && !(now >= w.from && now < w.to)) w = null;
   }catch(e){ return; }
-  const set = on => fetch('http://127.0.0.1:8766/api/autoquran', {method: 'POST', body: JSON.stringify({on})}).catch(() => {});
   let st = {};
   try{ st = JSON.parse(localStorage.getItem('autoQ') || '{}'); }catch(e){}
   if(w && st.k !== w.k){
     st = {k: w.k, mine: !CTRL.quran};
-    if(!CTRL.quran) set(true);
-  }else if(!w && st.mine){ set(false); st.mine = false; }
+    if(!CTRL.quran) haramLive(true);
+  }else if(w && HARAM_HELD) haramLive(true);
+  else if(!w && st.mine){ haramLive(false); st.mine = false; }
+  HARAM_HELD = false;
   try{ localStorage.setItem('autoQ', JSON.stringify(st)); }catch(e){}
 }
 
@@ -2455,7 +2482,8 @@ async function loadControl(){
     renderMessage(); renderAlerts(); applySleep();
     // the Quran window at the top centre: the card steps down so its title stays visible
     const pos = (next.display && next.display.quranPos) || 'tc';
-    document.documentElement.classList.toggle('qtop', !!next.quran && pos === 'tc');
+    document.documentElement.classList.toggle('qtop', !!next.quran && !next.quranCard && pos === 'tc');
+    document.documentElement.classList.toggle('qcard', !!next.quran && !!next.quranCard);   // over the cards: a message moves aside
     if(todo && ROTATES()){   // just edited on the phone: show the list now
       const k = cardSlides().findIndex(f => /^(مهامي|تذكيراتي)/.test(f().title));
       if(k >= 0){ CARD_TURN = k; renderPanel(false); }
@@ -2484,13 +2512,11 @@ function runSelfTest(what){
     if(ADHAN_ACTIVE && ADHAN_STOP) ADHAN_STOP();
     TEAM_FIX = TEAM_FIX.filter(e => !/^selftest/.test(e.idEvent)); matchMoments();
     DUST_PM = 0; TEST_SERIES = []; delete SERIES.test1;
-    fetch('http://127.0.0.1:8766/api/autoquran', {method: 'POST', body: JSON.stringify({on: false})}).catch(() => {});
-    renderAlerts();
+    haramLive(false); renderAlerts();
   }
   else if(what === 'weather'){ const was = NCM; NCM = [{lvl: 3, text: 'غبار (اختبار)', from: 0, to: Date.now() + 6e4}]; renderAlerts(); setTimeout(() => { NCM = was; renderAlerts(); }, 6e4); }
   else if(what === 'friday'){
-    const set = on => fetch('http://127.0.0.1:8766/api/autoquran', {method: 'POST', body: JSON.stringify({on})}).catch(() => {});
-    set(true); setTimeout(() => set(false), 45000);
+    haramLive(true); setTimeout(() => haramLive(false), 45000);
   }
   else if(what === 'series'){
     TEST_SERIES = [{src: 'test', id: '1'}];
@@ -3564,7 +3590,7 @@ function cardSlides(){
   if(kahfTime()) slides.push(tag('kahf', () => ({title: 'سورة الكهف', rows: [
     '<li class="quote">«من قرأ سورة الكهف في يوم الجمعة أضاء له من النور ما بين الجمعتين»</li>',
     '<li class="src">رواه الحاكم والبيهقي، وصححه الألباني</li>',
-    `<li class="bio">${KAHF_AUDIO ? '▶ جارٍ التشغيل بصوت مشاري العفاسي · اضغط OK للإيقاف' : 'اضغط OK في الريموت للاستماع بصوت مشاري العفاسي'}</li>`]})));
+    `<li class="bio">${KAHF_AUDIO ? '▶ جارٍ التشغيل بصوت ماهر المعيقلي · اضغط OK للإيقاف' : 'اضغط OK في الريموت للاستماع بصوت ماهر المعيقلي'}</li>`]})));
   const occ = umqOccasionToday();
   if(occ) slides.push(() => ({title: occ.nameAr, rows: [`<li class="quote">${esc(occ.descriptionAr)}</li>`]
     .concat(occ.virtueAr ? [`<li class="bio">${esc(occ.virtueAr)}</li>`] : [])}));
@@ -3607,7 +3633,7 @@ function kahfTime(){
   const p = riyadhParts(), mins = p.h*60 + p.mi, wd = weekdayOf(new Date()), mg = minutesOf('Maghrib', 18*60);
   return (wd === 'Thu' && mins >= mg) || (wd === 'Fri' && mins < mg);
 }
-const KAHF_URL = 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/018.mp3';
+const KAHF_URL = 'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/018.mp3';
 let KAHF_AUDIO = null;
 function kahfToggle(){
   if(KAHF_AUDIO){ KAHF_AUDIO.pause(); KAHF_AUDIO = null; }
@@ -3620,6 +3646,7 @@ function kahfToggle(){
 }
 // OK on the remote (the app asks first): the card on screen has its own action, else the app does its own
 window.cardAction = () => {
+  if(CTRL.quran && CTRL.quranCard) return false;   // the broadcast covers the card: OK closes it
   const all = cardSlides(), cur = all.length && all[CARD_TURN % all.length];
   if(cur && cur.kind === 'kahf'){ kahfToggle(); return true; }
   return false;
