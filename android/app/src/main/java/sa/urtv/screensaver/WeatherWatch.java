@@ -23,10 +23,9 @@ import java.net.URL;
 
 /**
  * Dangerous weather, over whatever is on the TV: every 30 minutes the National Center for Meteorology's early
- * warnings for this city (new.ncm.gov.sa, its governorate by name or the nearest within 40 km, as on the screen);
- * an orange or red one shows a quiet notice for 25 seconds in the corner, once per warning. When the Center does
- * not answer, the city's forecast and dust (Open-Meteo, the screen's old rules) stand in. Extreme heat is always
- * the forecast's. No sound; Back or OK on the remote hides it.
+ * warnings for this city (www.ncm.gov.sa, its governorate by name or the nearest within 40 km, as on the screen);
+ * an orange or red one shows a quiet notice for 25 seconds in the corner, once per warning. The Center's word only:
+ * no guesses from the forecast when it does not answer. No sound; Back or OK on the remote hides it.
  */
 final class WeatherWatch {
     private final Context c;
@@ -49,41 +48,7 @@ final class WeatherWatch {
     void test() { handler.post(() -> show("غبار كثيف (اختبار)", 3, "")); }
 
     private void look() {
-        try {
-            String[] city = new Prefs(c).city();
-            String q = "latitude=" + city[1] + "&longitude=" + city[2] + "&timezone=Asia%2FRiyadh";
-            JSONObject w = new JSONObject(get("https://api.open-meteo.com/v1/forecast?" + q
-                + "&current=weather_code&daily=temperature_2m_max,weather_code&forecast_days=1"));
-            int now = w.getJSONObject("current").optInt("weather_code", -1);
-            int day = w.getJSONObject("daily").getJSONArray("weather_code").optInt(0, -1);
-            double hi = w.getJSONObject("daily").getJSONArray("temperature_2m_max").optDouble(0, 0);
-            boolean ncm = ncm(city);   // the Center's warnings shown (or none in force): its word stands
-            double pm = 0;
-            try {
-                JSONObject a = new JSONObject(get("https://air-quality-api.open-meteo.com/v1/air-quality?" + q + "&current=pm10,dust"))
-                    .getJSONObject("current");
-                pm = Math.max(a.optDouble("pm10", 0), a.optDouble("dust", 0));
-            } catch (Exception ignored) { }
-            String what = null;
-            int level = 0;
-            if (!ncm) { if (pm >= 400) { what = "غبار كثيف"; level = 3; } else if (pm >= 150) { what = "غبار"; level = 2; } }
-            int[] codes = ncm ? new int[0] : new int[] {now, day};
-            for (int code : codes) {
-                if (code >= 95 && level < 3) { what = "عواصف رعدية"; level = 3; }
-                else if ((code == 65 || code == 67 || code == 82) && level < 3) { what = "أمطار غزيرة"; level = 3; }
-                else if (((code >= 61 && code <= 66) || code == 80 || code == 81) && level < 2) { what = "أمطار"; level = 2; }
-                else if ((code == 45 || code == 48) && level < 2) { what = "ضباب"; level = 2; }
-            }
-            if (hi >= 48 && level < 3) { what = "حرارة شديدة " + Math.round(hi) + "°"; level = 3; }
-            else if (hi >= 45 && level < 2) { what = "حرارة عالية " + Math.round(hi) + "°"; level = 2; }
-            if (what == null || level < 2) return;
-            String key = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()) + what + level;
-            if (key.equals(ControlStore.prefs(c).getString("wxShown", ""))) return;
-            ControlStore.prefs(c).edit().putString("wxShown", key).apply();
-            final String text = what;
-            final int lvl = level;
-            handler.post(() -> show(text, lvl, ""));
-        } catch (Exception ignored) { }   // offline: next time
+        try { ncm(new Prefs(c).city()); } catch (Exception ignored) { }   // offline: next time
     }
 
     /** the Center's warnings for this city: shows each orange or red one in force once; false when it did not answer */
@@ -94,7 +59,7 @@ final class WeatherWatch {
             long nowMs = System.currentTimeMillis();
             String body = new JSONObject().put("from_date", day.format(new java.util.Date(nowMs)))
                 .put("to_date", day.format(new java.util.Date(nowMs + 2 * 86400000L))).put("lang", "ar").toString();
-            JSONObject j = new JSONObject(post("https://new.ncm.gov.sa/manned-alerts", body));
+            JSONObject j = new JSONObject(post("https://www.ncm.gov.sa/manned-alerts", body));
             if (!j.optBoolean("success")) return false;
             org.json.JSONArray a = j.optJSONArray("data");
             String name = city[0].split("\\s+[-–]\\s+|،")[0].trim();
@@ -199,21 +164,6 @@ final class WeatherWatch {
             byte[] buf = new byte[8192];
             int n;
             while ((n = in.read(buf)) > 0 && b.size() < 2_000_000) b.write(buf, 0, n);
-            return b.toString("UTF-8");
-        } finally {
-            con.disconnect();
-        }
-    }
-
-    private static String get(String url) throws Exception {
-        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
-        con.setConnectTimeout(10000);
-        con.setReadTimeout(15000);
-        try (InputStream in = con.getInputStream()) {
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) > 0 && b.size() < 500_000) b.write(buf, 0, n);
             return b.toString("UTF-8");
         } finally {
             con.disconnect();

@@ -380,7 +380,7 @@
   /* the home screen's card */
   .week li.hm1{display:flex;align-items:baseline;justify-content:space-between;border-bottom:none;padding:.4vh 0;
     font-family:'ThmanyahDisplay','Thmanyah',serif;font-size:1.6em;color:#FFF3D6}
-  .week li.hm1 small{font-family:'Thmanyah',sans-serif;font-size:.5em;color:#E0BA74}
+  .week li.hm1 small{font-family:'Thmanyah',sans-serif;font-size:.5em;color:#FFFFFF}
   .week li.hm2{display:flex;justify-content:space-between;gap:.6em;font-size:.78em;color:#C6BBA4;padding:.8vh 0}
   .week li.hm2 span{display:flex;flex-direction:column;align-items:center}
   .week li.hm2 b{font-weight:400;font-size:.85em}
@@ -540,7 +540,7 @@
   .bottom{padding-top:1.6vh}
   .al{font-size:clamp(12px,.95vw,19px);padding:.32em .9em}
   .pt-next{margin-top:1vh;text-align:left;white-space:nowrap;font-size:clamp(13px,1.08vw,21px);color:#D8CDB6}
-  .pt-next b{color:#FFE7AE;font-weight:500}
+  .pt-next b{color:#FFFFFF;font-weight:500}
   .pt-next .cdn{color:#F1CF8A}
   .pt-next.now b{color:#9FF0C2}
   .p-prayer{display:none}
@@ -708,6 +708,15 @@ html:not(.widget) .watch-time .clock .sep{display:inline;font-size:1em;padding:0
 .release-left .num,.bottom .occasion-content .num{font-family:'ThmanyahDisplay','Thmanyah',serif;font-size:1.7vw;line-height:1;color:#FFF3D6}
 .day-unit{display:inline-flex;flex-direction:column;align-items:flex-start;max-width:none;font-size:.62vw;line-height:1.25;color:#E8B07A;font-family:'Thmanyah',sans-serif;font-weight:400}
 .day-unit i{font-style:normal}
+/* alerts row (the household's pick): dark solid pills, white text, the kind's colour on its icon and on the leading word */
+html:not(.widget) .alerts{background:#06120DEE}.alerts .al{font-size:1.1vw;font-weight:600;padding:.4em 1.1em;background:#101C17;border:1px solid #2C3A33;color:#fff;--k:#E8C46F}
+.alerts .al svg{color:var(--k);width:1.2em;height:1.2em}.alerts .al em{font-style:normal;color:var(--k)}.alerts .al small{color:#C6BBA4;font-weight:500;opacity:1}
+.alerts .al.fast{--k:#5CC8D4}.alerts .al.fri,.alerts .al.series{--k:#5FD38C}.alerts .al.match,.alerts .al.sleepy{--k:#8FB0F5}.alerts .al.live,.alerts .al.w3{--k:#FF7A6B}.alerts .al.rem,.alerts .al.game{--k:#C39BF5}.alerts .al.w1{--k:#F2D046}.alerts .al.w2{--k:#F2963C}
+.alerts .al.w3{border-color:#F0584A}
+.weather-highlow b{color:#fff;font-weight:600}.weather-coat{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:.35em;font-size:.78vw;color:#9FD8F5}.weather-coat svg{width:1.2em;height:1.2em}
+.no-games{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7vh;text-align:center;font-family:'Thmanyah',sans-serif}.no-games .nb-ball{width:3.4vw;height:3.4vw;color:#D6AF6B;opacity:.85;margin-bottom:.4vh}.no-games b{font-family:'ThmanyahDisplay','Thmanyah',serif;font-size:1.35vw;font-weight:500;color:#E8DCC0}.no-games .nb-k{margin-top:1vh;font-size:.72vw;color:#9C9279;letter-spacing:.02em}.no-games .nb-g{font-size:1vw;color:#FFF3D6}.no-games .nb-g i{font-style:normal;color:#D6AF6B;margin:0 .3em}.no-games .nb-w{font-size:.8vw;color:#C6BBA4}
+/* the household's choice: the days left to an occasion in turquoise, the time to the prayer in white, told apart at a glance */
+.bottom .occasion-content .num,.bottom .occasion-content .cdn,.bottom .occasion-content .cdx .sandglass{color:#4FD1C5}.bottom .occasion-content .day-unit{color:#8FE3DA}
 /* every box keeps its content inside: the title takes its height, the rest gets what is left */
 html:not(.widget) .v2-weather{display:flex;flex-direction:column}
 html:not(.widget) #v2-forecast{flex:1 1 0;height:auto;min-height:0}
@@ -1463,7 +1472,12 @@ const applyLowRam = () => document.documentElement.classList.toggle('lowram', lo
 
 // ---------- alerts under the clock ----------
 const WARN_ICON = c => `<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" fill="${c}"/><path d="M12 9v5" stroke="#1a1208" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="#1a1208"/></svg>`;
-const pill = (cls, text, icon) => `<span class="al ${cls}">${icon || ''}<span>${text}</span></span>`;
+const AL_IC = {fast:'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z', sleepy:'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',
+  prayer:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', rem:'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+  fri:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z', wird:'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z',
+  match:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 8l3 2.2-1.2 3.6h-3.6L9 10.2z', live:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 8l3 2.2-1.2 3.6h-3.6L9 10.2z',
+  series:'M8 5v14l11-7z', game:'M8 5v14l11-7z'};
+const pill = (cls, text, icon) => `<span class="al ${cls}">${icon || (AL_IC[cls] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${AL_IC[cls]}"/></svg>` : '')}<span>${/^<em>/.test(text) ? text : text.replace(/^([^<:]{1,14}):\s*/, '<em>$1:</em> ')}</span></span>`;
 const SEV = {1:['w1','منخفضة','#F2D46B'], 2:['w2','متوسطة','#F2A24B'], 3:['w3','عالية','#F06A5A']};
 let DUST_PM = 0;
 const digitsOf = s => +String(s).replace(/[^0-9]/g, '');
@@ -1486,7 +1500,8 @@ function fastReasons(d){
   if(wd === 'Thu') out.push('الخميس');
   return out;
 }
-// The National Center for Meteorology's early warnings for this city (its governorate by name, else the nearest one
+// The National Center for Meteorology's early warnings for this city (www.ncm.gov.sa; new.ncm.gov.sa now answers a
+// POST with a redirect that loses the body) (its governorate by name, else the nearest one
 // within 40 km), every 30 minutes; while they answer they replace the forecast's own guesses at dust, rain and fog.
 let NCM = null;   // null: not answered yet; [] none in force
 const NCM_LVL = {yellow: 1, orange: 2, red: 3}, NCM_WORD = {1: 'أصفر', 2: 'برتقالي', 3: 'أحمر'};
@@ -1494,7 +1509,7 @@ async function loadNcm(){
   const day = d => IDF('en-CA', {timeZone: CONFIG.timezone}).format(d);
   const c = new AbortController(), timer = setTimeout(() => c.abort(), 20000);
   try{
-    const r = await fetch('https://new.ncm.gov.sa/manned-alerts', {method: 'POST', signal: c.signal, cache: 'no-store',
+    const r = await fetch('https://www.ncm.gov.sa/manned-alerts', {method: 'POST', signal: c.signal, cache: 'no-store',
       headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
       body: JSON.stringify({from_date: day(new Date()), to_date: day(new Date(Date.now() + 2*86400000)), lang: 'ar'})});
     const j = await r.json();
@@ -1509,27 +1524,12 @@ async function loadNcm(){
         text: (a.alert_status && a.alert_status.ar) || '', from: t(a.fromDate), to: t(a.toDate)}))
       .filter(a => a.text).sort((a, b) => b.lvl - a.lvl);
     renderAlerts();
-  }catch(e){}   // not answering: the forecast's guesses stand in
+  }catch(e){}   // not answering: no weather alert at all (the household wants the Center's word only)
   finally{ clearTimeout(timer); }
 }
-function weatherAlerts(){
-  const out = [], t = FORECAST[0];
-  const add = (lvl, text) => { const [c, word, col] = SEV[lvl]; out.push(pill(c, `${text} <small>· خطورة ${word}</small>`, WARN_ICON(col))); };
-  if(NCM){   // the official warnings: the colour as the Center names it, and «from» when it starts later today
-    NCM.forEach(a => { const [c, , col] = SEV[a.lvl];
-      out.push(pill(c, `${esc(a.text)} <small>· إنذار ${NCM_WORD[a.lvl]}${a.from > Date.now() ? ' من ' + fmtTime(a.from) : ' حتى ' + fmtTime(a.to)}</small>`, WARN_ICON(col))); });
-  }else{
-    if(DUST_PM >= 400) add(3, 'غبار كثيف'); else if(DUST_PM >= 150) add(2, 'غبار');
-  }
-  const codes = NCM ? [] : [WX_NOW, t && t.code].filter(c => typeof c === 'number');
-  if(codes.some(c => c >= 95)) add(3, 'عواصف رعدية');
-  else if(codes.some(c => c === 65 || c === 82 || c === 67)) add(3, 'أمطار غزيرة');
-  else if(codes.some(c => (c >= 61 && c <= 66) || c === 80 || c === 81)) add(2, 'أمطار');
-  else if(codes.some(c => c >= 51 && c <= 57)) add(1, 'رذاذ');
-  if(codes.some(c => c === 45 || c === 48)) add(2, 'ضباب');
-  if(t && t.hi >= 48) add(3, `حرارة شديدة ${ar(Math.round(t.hi))}°`);
-  else if(t && t.hi >= 45) add(2, `حرارة عالية ${ar(Math.round(t.hi))}°`);
-  return out;
+function weatherAlerts(){   // the Center's warnings only: its colour, and «from» when it starts later today
+  return (NCM || []).map(a => { const [c, , col] = SEV[a.lvl];
+    return pill(c, `<em>تنبيه:</em> ${esc(a.text)} <small>· إنذار ${NCM_WORD[a.lvl]}${a.from > Date.now() ? ' من ' + fmtTime(a.from) : ' حتى ' + fmtTime(a.to)}</small>`, WARN_ICON(col)); });
 }
 function matchAlerts(now){
   const out = [], seen = new Set();
@@ -3156,6 +3156,14 @@ function matchMinute(ev){
   if(/^(HT|HALF TIME)$/i.test(ev.strStatus || progress))return ' <small>بين الشوطين</small>';
   return /^\d{1,3}(?:\+\d{1,2})?(?:['′]|\s*min)?$/.test(progress) ? ` <small>الدقيقة ${ar(progress.replace(/['′]|\s*min/g,''))}</small>` : ' <small>الدقيقة غير متاحة</small>';
 }
+// no game today: a ball, the words, and the followed teams' next game so the box still says something
+const BALL = '<svg class="nb-ball" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M24 14l8 5.8-3 9.4H19l-3-9.4z" fill="currentColor"/><path d="M24 14V5M32 19.8l8.6-2.8M29 29.2l5.3 7.3M19 29.2l-5.3 7.3M16 19.8l-8.6-2.8" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>';
+function noGamesToday(now){
+  const next = uniqueFixtures([...teamEvents(), ...TEAM_FIX]).filter(ev => !offLabel(ev) && toDate(ev).getTime() > now).sort((a, b) => toDate(a) - toDate(b))[0];
+  const nx = next ? `<span class="nb-k">أقرب مباراة لفرقك</span><span class="nb-g">${esc(shortTeam(teamAr(next.strHomeTeam, next.idHomeTeam)))} <i>×</i> ${esc(shortTeam(teamAr(next.strAwayTeam, next.idAwayTeam)))}</span>`
+    + `<span class="nb-w">${gameWhen({ev: next, t: toDate(next).getTime()}, now, true)}</span>` : '';
+  return `<div class="no-games">${BALL}<b>لا مباريات اليوم</b>${nx}</div>`;
+}
 function renderMatches(turn){
   const now = Date.now();
   const slots = TODAY_GAMES.map(x => todaySlot(x, now));
@@ -3163,7 +3171,7 @@ function renderMatches(turn){
   if(!slots.length){
     const all = TOP_LEAGUES.every(([id]) => TODAY_DONE.has(id));
     // still loading: keep what is shown (the saved games), never a false «none»
-    if(all) setHTML(row, '<div class="none-week">لا مباريات اليوم</div>');
+    if(all) setHTML(row, noGamesToday(now));
     else if(TODAY_FAILED.size && TOP_LEAGUES.every(([id]) => TODAY_DONE.has(id) || TODAY_FAILED.has(id)))
       setHTML(row, '<div class="none-week" style="opacity:.75">تعذر الوصول لمصدر المباريات · يعيد المحاولة كل ١٠ دقائق</div>');
     else if(!row.querySelector('.mb4')) setHTML(row, '<div class="none-week" style="opacity:.6">جارٍ تحميل المباريات…</div>');
@@ -3914,10 +3922,18 @@ const WX_CODES = {
   80:'زخات خفيفة',81:'زخات مطر',82:'زخات غزيرة',85:'زخات ثلج',86:'زخات ثلج',
   95:'عواصف رعدية',96:'عواصف مصحوبة ببرد',99:'عواصف قوية'
 };
+// how cold it feels (Open-Meteo's apparent temperature), and when to put on something heavy: at or under 15°
+let FEELS = null;
+function coatTip(){
+  if(!FEELS || FEELS.now == null) return '';
+  if(FEELS.now <= 15) return 'الجو بارد الحين، البس شيء ثقيل';
+  const x = FEELS.h.find(h => h.t > Date.now() && h.v != null && h.v <= 15);
+  return x ? `البس شيء ثقيل من ${fmtTime(x.t)}` : '';
+}
 async function loadWeather(){
   const q = `latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}&timezone=${encodeURIComponent(CONFIG.timezone)}`;
   try{
-    const r = await fetchT(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,weather_code`
+    const r = await fetchT(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,apparent_temperature,weather_code&hourly=apparent_temperature&forecast_hours=24`
                          + `&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=5`, 12000);
     if(!r.ok) throw 0;
     const j = await r.json();
@@ -3926,6 +3942,7 @@ async function loadWeather(){
     d.textContent = WX_CODES[j.current.weather_code] || '';
     d.classList.remove('dust');
     WX_NOW = j.current.weather_code; paintWeatherIcon(); DUST_PM = 0; renderAlerts();
+    FEELS = {now: j.current.apparent_temperature, h: ((j.hourly || {}).time || []).map((t, i) => ({t: Date.parse(t + ':00+03:00'), v: j.hourly.apparent_temperature[i]}))};
     const hi = j.daily?.temperature_2m_max?.[0], lo = j.daily?.temperature_2m_min?.[0];
     document.getElementById('wx-range').textContent =
       (hi != null && lo != null) ? `العظمى ${ar(Math.round(hi))}° · الصغرى ${ar(Math.round(lo))}°` : '';
@@ -4090,7 +4107,7 @@ function restoreSnap(){
 function weatherDock(){
  if(!FORECAST.length)return '<div class="weather-wait">جارٍ تحديث الطقس</div>';
  const today=FORECAST[0], desc=document.getElementById('wx-desc').textContent || WX_CODES[today.code] || '';
- const current=`<div class="weather-current"><div class="weather-now">${svgIcon(wxIcon(WX_NOW!=null?WX_NOW:today.code,isNight()))}<b>${esc(document.getElementById('wx-temp').textContent)}</b></div><div class="weather-condition">${esc(desc)}</div><small>${esc(CONFIG.city)}</small><div class="weather-highlow">العظمى ${ar(Math.round(today.hi))}° · الصغرى ${ar(Math.round(today.lo))}°</div></div>`;
+ const current=`<div class="weather-current"><div class="weather-now">${svgIcon(wxIcon(WX_NOW!=null?WX_NOW:today.code,isNight()))}<b>${esc(document.getElementById('wx-temp').textContent)}</b></div><div class="weather-condition">${esc(desc)}</div><small>${esc(CONFIG.city)}</small><div class="weather-highlow">${FEELS && FEELS.now != null ? `المحسوسة <b>${ar(Math.round(FEELS.now))}°</b> · ` : ''}العظمى ${ar(Math.round(today.hi))}° · الصغرى ${ar(Math.round(today.lo))}°</div>${coatTip() ? `<div class="weather-coat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3l3 3 3-3 5 3-2 5h-2v10H8V11H6L4 6z"/></svg>${esc(coatTip())}</div>` : ''}</div>`;
  const days=FORECAST.slice(1,5).map((d,i)=>`<div class="weather-day"><b>${i===0?'غداً':esc(IDF(GREG,{timeZone:'UTC',weekday:'long'}).format(new Date(d.date+'T12:00:00Z')))}</b>${svgIcon(wxIcon(d.code,false))}<span>${ar(Math.round(d.hi))}° <small>/ ${ar(Math.round(d.lo))}°</small></span></div>`).join('');
  return current+'<div class="weather-days">'+days+'</div>';
 }
