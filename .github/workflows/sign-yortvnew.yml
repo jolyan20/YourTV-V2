@@ -1,0 +1,87 @@
+name: Sign YorTvNew
+
+on:
+  push:
+    branches: [sign-yortvnew]
+    paths: [commit.txt, .github/workflows/sign-yortvnew.yml]
+
+permissions:
+  contents: read
+
+env:
+  # the certificate of 4.32, the app on the TVs (public: it is in every APK)
+  CERT: 247a4e7def2b8c98a9b6fde2d1c20c5446407fe1c492251963efd41ae7325767
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: here
+          persist-credentials: false
+
+      - name: Which commit
+        run: |
+          sha=$(tr -d '[:space:]' < here/commit.txt)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit.txt must hold one full commit id"; exit 1; }
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7
+        with:
+          repository: jolyan20/YorTvNew
+          ref: ${{ env.SHA }}
+          path: app
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+
+      # no key here: gradle signs with a throwaway debug key, replaced below
+      - name: Build
+        working-directory: app
+        run: |
+          python3 src/build.py
+          gradle -p android assembleRelease --no-daemon
+          mkdir "$GITHUB_WORKSPACE/release"
+          cp android/app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/release/screen.apk"
+          cp android/launcher/build/outputs/apk/release/launcher-release.apk "$GITHUB_WORKSPACE/release/home.apk"
+          # the apps' versionCode (android/*/build.gradle), from this workflow's run number
+          echo $((101000 + GITHUB_RUN_NUMBER)) > "$GITHUB_WORKSPACE/release/version.txt"
+
+      - name: Sign with the key of 4.32
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          key="$RUNNER_TEMP/release.p12"; trap 'rm -f "$key"' EXIT
+          printf %s "$KEYSTORE_B64" | base64 -d > "$key"
+          for f in release/*.apk; do
+            "$apksigner" sign --ks "$key" --ks-type PKCS12 --ks-key-alias urtv --ks-pass env:KEYSTORE_PASSWORD "$f"
+          done
+          rm -f release/*.idsig
+
+      - name: Check the certificate and the numbers
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1); want=$(cat release/version.txt)
+          for f in release/*.apk; do
+            "${tools}apksigner" verify --print-certs "$f" > certs.txt
+            got=$(grep -oE 'certificate SHA-256 digest: [0-9a-f]{64}' certs.txt | sort -u | awk '{print $NF}')
+            echo "$f: $got"; [ "$got" = "$CERT" ] || { echo "::error::$f is not signed with the key of 4.32"; exit 1; }
+            "${tools}aapt2" dump badging "$f" | head -1 | tee badge.txt
+            grep -q "versionCode='$want'" badge.txt || { echo "::error::$f does not have versionCode $want"; exit 1; }
+          done
+          ls -l release
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apks
+          path: release/*
+          if-no-files-found: error
