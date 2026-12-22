@@ -148,8 +148,8 @@ final class WeatherWatch {
         WindowManager wm = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(16);
-        box.setPadding(pad, dp(12), pad, dp(12));
+        int pad = dp(12);
+        box.setPadding(pad, dp(8), pad, dp(9));
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(dp(16));
         bg.setColor(0xEE141008);
@@ -159,23 +159,23 @@ final class WeatherWatch {
         t.setText("⚠️ " + (note.isEmpty() ? "تنبيه طقس: " : "") + what);
         t.setTextColor(0xFFFFF3D6);
         t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         TextView s = new TextView(c);
         s.setText(note.isEmpty() ? "درجة الخطورة: " + (level >= 3 ? "عالية" : "متوسطة") : note);
         s.setTextColor(level >= 3 ? 0xFFFFB3A8 : 0xFFFFD49A);
-        s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         box.addView(t);
         box.addView(s);
         TextView hint = new TextView(c);
         hint.setText("زر الرجوع أو OK يخفيه");
         hint.setTextColor(0x99FFD49A);
-        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         box.addView(hint);
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.TOP | Gravity.RIGHT;
+        lp.gravity = Gravity.BOTTOM | Gravity.RIGHT;   // the other notices use the top right corner
         lp.x = dp(28);
         lp.y = dp(22);
         Runnable gone = () -> { try { wm.removeView(box); } catch (Exception ignored) { } };

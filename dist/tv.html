@@ -852,6 +852,10 @@ html:not(.widget) .v2-show .series-copy .release-date{display:none}
   font-size:.9vw;line-height:1.3;text-align:center;color:var(--gold);white-space:normal}
 .mb-cr .mb-lg span{display:block;height:auto;white-space:normal}
 .mb-cr .mb-lg img{height:3.4vh;width:auto;max-width:3.4vw;font-size:inherit}
+/* the names on the crests' own three columns, so each sits under its crest; a long one takes two lines, not «…» */
+.mb-nm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);justify-items:center;align-items:center;gap:0;line-height:1.9vh}
+.mb-nm b:first-child{grid-column:1}.mb-nm b:last-child{grid-column:3}
+.mb-nm b{width:100%;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip}
 .mb-ft .mb-st{font-size:.85vw}
 .dots{gap:1.3vh}
 .dots i{width:1.25vh;height:1.25vh;min-width:9px;min-height:9px}
@@ -2871,7 +2875,7 @@ async function loadChannels(ev){
 // the followed teams' games, one list
 function teamEvents(){
   const seen = new Set(), out = [];
-  const add = ev => { if(ev && ev.idEvent && !seen.has(ev.idEvent) && !out.some(o => sameGame(o, ev))){ seen.add(ev.idEvent); out.push(ev); } };
+  const add = ev => { if(ev && ev.idEvent && !seen.has(ev.idEvent) && !out.some(o => sameFixture(o, ev))){ seen.add(ev.idEvent); out.push(ev); } };
   CONFIG.teamIds.forEach(id => { add(MATCHES[id]); (NEXT_LIST[id] || []).forEach(add); });
   TEAM_FIX.forEach(add);
   return out;
@@ -2982,6 +2986,21 @@ function nameLike(a, b){
 }
 // one game listed by two sources: the same kick-off (within 20 minutes) and both teams alike (home and away may be
 // named the other way round); one team alone is not enough («Real Madrid» and «Real Sociedad» kick off together)
+function sameFixture(a, b){
+  if(!a || !b) return false;
+  const ids = e => [String(e.idHomeTeam || ''), String(e.idAwayTeam || '')].sort().join('|');
+  if(ids(a) !== '|' && ids(a) === ids(b) && Math.abs(toDate(a) - toDate(b)) < 12*3600000) return true;
+  return sameGame(a, b);
+}
+function uniqueFixtures(evs){
+  const out = [];
+  evs.forEach(ev => {
+    const k = out.findIndex(o => sameFixture(o, ev));
+    if(k < 0) out.push(ev);
+    else if(/^espn/.test(ev.idEvent) && !/^espn/.test(out[k].idEvent)) out[k] = Object.assign({}, out[k], ev);
+  });
+  return out;
+}
 function sameGame(a, b){
   if(Math.abs(toDate(a) - toDate(b)) >= 20*60000) return false;
   const [h, w] = [a.strHomeTeam, a.strAwayTeam], [x, y] = [b.strHomeTeam, b.strAwayTeam];
@@ -3824,7 +3843,7 @@ function matchCard(){
   });
   TEAM_FIX.forEach(ev => { if(!seen.has(ev.idEvent)){ seen.add(ev.idEvent); evs.push(ev); } });
   const today = IDF('en-CA', {timeZone:CONFIG.timezone}).format(new Date());
-  const items = evs.map(ev => ({ev, t: toDate(ev).getTime()}))
+  const items = uniqueFixtures(evs).map(ev => ({ev, t: toDate(ev).getTime()}))
     .filter(x => finishedRecently(x.ev, now)
       || (now < x.t + 2.5*3600000 && !FINAL.includes((x.ev.strStatus || '').toUpperCase())
           && x.t - now <= CONFIG.weekWindowDays * 86400000))
@@ -3846,9 +3865,10 @@ function matchRows(){
     next.forEach(ev => { if(ev && ev.idEvent && !seen.has(ev.idEvent)){ seen.add(ev.idEvent); evs.push(MATCHES[id] && MATCHES[id].idEvent === ev.idEvent ? MATCHES[id] : ev); } });
     resultsFor(id).forEach(ev => { if(!seen.has(ev.idEvent)){ seen.add(ev.idEvent); evs.push(ev); } });
   });
+  TEAM_FIX.forEach(ev => { if(!seen.has(ev.idEvent)){ seen.add(ev.idEvent); evs.push(ev); } });
   const day = d => IDF(GREG, {timeZone:CONFIG.timezone, weekday:'long'}).format(d);
   const today = IDF('en-CA', {timeZone:CONFIG.timezone}).format(new Date());
-  return evs.map(ev => ({ev, t: toDate(ev).getTime()}))
+  return uniqueFixtures(evs).map(ev => ({ev, t: toDate(ev).getTime()}))
     .filter(x => finishedRecently(x.ev, now)
       || (now < x.t + 2.5*3600000 && !FINAL.includes((x.ev.strStatus || '').toUpperCase())
           && x.t - now <= CONFIG.weekWindowDays * 86400000))
