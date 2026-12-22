@@ -118,24 +118,25 @@ final class NoticeOverlay {
         LinearLayout b = new LinearLayout(c);
         b.setOrientation(LinearLayout.VERTICAL);
         b.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        b.setPadding(dp(14), dp(9), dp(14), dp(10));   // a small box in the corner: the app is still seen
+        boolean big = key.startsWith("m");   // the phone's message keeps its wide box; the rest a small one in the corner
+        if (big) { b.setPadding(dp(22), dp(14), dp(22), dp(16)); b.setMinimumWidth(dp(420)); }
+        else b.setPadding(dp(14), dp(9), dp(14), dp(10));   // the app is still seen
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(14));
+        bg.setCornerRadius(dp(big ? 18 : 14));
         bg.setColor(0xF0081410);
         bg.setStroke(dp(2), 0xFFE8C46F);
         b.setBackground(bg);
-        b.addView(text(icon + "  " + title, 12, 0xFFE8C46F, true));
-        b.addView(text(text, 16, 0xFFFFF3D6, true));
-        if (!sub.isEmpty()) b.addView(text(sub, 12, 0xFFC6BBA4, false));
-        b.addView(text("زر الرجوع أو OK يخفيه", 10, 0x99E8C46F, false));
+        b.addView(text(icon + "  " + title, big ? 17 : 12, 0xFFE8C46F, true, big));
+        b.addView(text(text, big ? 26 : 16, 0xFFFFF3D6, true, big));
+        if (!sub.isEmpty()) b.addView(text(sub, big ? 15 : 12, 0xFFC6BBA4, false, big));
+        b.addView(text("زر الرجوع أو OK يخفيه", big ? 13 : 10, 0x99E8C46F, false, big));
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE,
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
         Dismiss.byRemote(b, this::hide);
-        lp.gravity = Gravity.TOP | Gravity.RIGHT;
-        lp.x = dp(24);
-        lp.y = dp(20);
+        if (big) { lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL; lp.y = dp(28); }
+        else { lp.gravity = Gravity.TOP | Gravity.RIGHT; lp.x = dp(24); lp.y = dp(20); }
         lp.windowAnimations = android.R.style.Animation_Toast;   // fades in and out, no jump
         try { wm.addView(b, lp); } catch (Exception e) { return; }
         b.requestFocus();
@@ -160,15 +161,15 @@ final class NoticeOverlay {
         if (r != null) r.run();
     }
 
-    private TextView text(String s, int sp, int color, boolean bold) {
+    private TextView text(String s, int sp, int color, boolean bold, boolean big) {
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextColor(color);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setGravity(Gravity.START);
-        t.setPadding(0, dp(1), 0, dp(1));
-        t.setMaxWidth(dp(320));   // a long message wraps in the corner instead of crossing the screen
+        t.setPadding(0, dp(big ? 3 : 1), 0, dp(big ? 3 : 1));
+        if (!big) t.setMaxWidth(dp(320));   // a long notice wraps in the corner instead of crossing the screen
         return t;
     }
 
