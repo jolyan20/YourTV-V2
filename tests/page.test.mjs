@@ -232,13 +232,15 @@ for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) {
   await a.ctx.close(); await b.ctx.close();
 }
 
+// two hours from now, or the last minute of Riyadh's day: after ten at night two hours on is tomorrow's game
+const laterToday = () => { const now = Date.now(), H = 36e5; return Math.min(now + 2 * H, (Math.floor((now + 3 * H) / 864e5) + 1) * 864e5 - 3 * H - 6e4); };
+
 // ---- today's games include a followed team's game whatever its league; the dua after the adhan; the series' episode
 {
   const { p, ctx, errors } = await open('tv.html', 'teams=136013&panel=verse');
-  const r = await p.evaluate(() => {
-    const now = Date.now();
+  const r = await p.evaluate(soon => {
     MATCHES['136013'] = { idEvent: 'own1', strHomeTeam: 'Al-Hilal', strAwayTeam: 'Al-Ain', idHomeTeam: '136013', idAwayTeam: '1', idLeague: '9999',
-      strLeague: 'AFC Champions League Elite', strTimestamp: new Date(now + 2 * 36e5).toISOString() };
+      strLeague: 'AFC Champions League Elite', strTimestamp: new Date(soon).toISOString() };
     TODAY_BY = {}; buildToday();
     const own = TODAY_GAMES.some(x => x.ev.idEvent === 'own1');
     TOP_LEAGUES.forEach(([id]) => TODAY_FAILED.add(id)); TODAY_GAMES = []; renderMatches();
@@ -247,7 +249,7 @@ for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) {
     navigateCard(1); const closed = !document.getElementById('dua').classList.contains('on');
     const ep = seriesEp({ next: { code: 'م٦ ح١٢' } }) + ' | ' + seriesEp({ movie: true });
     return { own, failed, dua, closed, ep };
-  });
+  }, laterToday());
   check("a followed team's game today shows in today's games", r.own, JSON.stringify(r));
   check('a sports source that does not answer says so', /تعذر الوصول لمصدر المباريات/.test(r.failed), r.failed);
   check('the dua after the adhan shows, and left or right closes it', r.dua && r.closed, JSON.stringify(r));
@@ -330,7 +332,7 @@ for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) {
     if(!/raw\.githubusercontent\.com\/jolyan20\/YourTV-V2\/data-fixtures\/fixtures\//.test(u)) return r.abort();
     files.push(u);
     const events = /\/4668\.json$/.test(u) ? [
-      { idEvent: 'f1', idLeague: '4668', strTimestamp: iso(now + 2 * 36e5), strHomeTeam: 'Al-Hilal', strAwayTeam: 'Al-Nassr', idHomeTeam: '136013', idAwayTeam: '136137', strStatus: 'NS' },
+      { idEvent: 'f1', idLeague: '4668', strTimestamp: iso(laterToday()), strHomeTeam: 'Al-Hilal', strAwayTeam: 'Al-Nassr', idHomeTeam: '136013', idAwayTeam: '136137', strStatus: 'NS' },
       { idEvent: 'f2', idLeague: '4668', strTimestamp: iso(now + 5 * 864e5), strHomeTeam: 'Al-Ittihad', strAwayTeam: 'Al-Hilal', idHomeTeam: '136135', idAwayTeam: '136013', strStatus: 'NS' },
       { idEvent: 'espn7', idLeague: '4668', strTimestamp: iso(now + 9 * 864e5), strHomeTeam: 'Al Hilal', strAwayTeam: 'Al Diriyah', idHomeTeam: 'espn929', idAwayTeam: 'espn131746', strStatus: 'NS' }] : [];
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ id: '4668', events }) });
