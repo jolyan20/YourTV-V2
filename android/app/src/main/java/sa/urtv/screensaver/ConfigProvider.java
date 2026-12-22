@@ -16,6 +16,7 @@ public class ConfigProvider extends ContentProvider {
 
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
+        ControlService.start(getContext());   // the home screen is opening: the phone page is up with it
         Prefs p = new Prefs(getContext());
         MatrixCursor c = new MatrixCursor(new String[] {"fragment", "home_panel"});
         c.addRow(new Object[] {p.fragment(), p.homePanel()});

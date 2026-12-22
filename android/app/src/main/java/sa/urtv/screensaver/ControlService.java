@@ -20,6 +20,7 @@ import org.json.JSONObject;
 public class ControlService extends Service {
     private static final String CHANNEL = "control";
     private ControlServer server;
+    private Notification note;
     private GameOverlay game;
     private WeatherWatch weather;
     private NoticeOverlay notices;
@@ -87,9 +88,9 @@ public class ControlService extends Service {
         } else {
             b = new Notification.Builder(this);
         }
-        Notification n = b.setSmallIcon(R.mipmap.ic_launcher).setContentTitle("التحكم من الجوال")
+        note = b.setSmallIcon(R.mipmap.ic_launcher).setContentTitle("التحكم من الجوال")
             .setContentText(ControlStore.phoneUrl(this) == null ? "" : ControlStore.phoneUrl(this)).build();
-        startForeground(1, n);
+        foreground();
         ControlStore.pin(this);   // made once, shown in the settings
         server = new ControlServer(this);
         server.start();
@@ -109,7 +110,13 @@ public class ControlService extends Service {
     }
 
     @Override
-    public int onStartCommand(Intent intent, int flags, int startId) { return START_STICKY; }
+    public int onStartCommand(Intent intent, int flags, int startId) { foreground(); return START_STICKY; }
+
+    /** every start() must be answered with startForeground, not only the first: a TCL refuses the one made right after an
+     *  install, and the next start(), from the screen opening, then closed the app and the phone page with it */
+    private void foreground() {
+        try { startForeground(1, note); } catch (Exception ignored) { }
+    }
 
     @Override
     public void onDestroy() {
