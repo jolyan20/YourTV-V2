@@ -2487,7 +2487,7 @@ function runSelfTest(what){
     fetch('http://127.0.0.1:8766/api/autoquran', {method: 'POST', body: JSON.stringify({on: false})}).catch(() => {});
     renderAlerts();
   }
-  else if(what === 'weather'){ DUST_PM = 450; renderAlerts(); setTimeout(() => { DUST_PM = 0; renderAlerts(); }, 60000); }
+  else if(what === 'weather'){ const was = NCM; NCM = [{lvl: 3, text: 'غبار (اختبار)', from: 0, to: Date.now() + 6e4}]; renderAlerts(); setTimeout(() => { NCM = was; renderAlerts(); }, 6e4); }
   else if(what === 'friday'){
     const set = on => fetch('http://127.0.0.1:8766/api/autoquran', {method: 'POST', body: JSON.stringify({on})}).catch(() => {});
     set(true); setTimeout(() => set(false), 45000);

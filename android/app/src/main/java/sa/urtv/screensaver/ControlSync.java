@@ -14,7 +14,7 @@ import java.security.MessageDigest;
 
 /**
  * The household's TVs share one set of data: tasks, reminders, family occasions, the screens, the wird, my series,
- * bedtime, sleep hours, the screen options, the message on the screen, guest mode and the followed teams. Every
+ * bedtime, sleep hours, the screen options, the phone page's menu order, the message on the screen, guest mode and the followed teams. Every
  * minute each TV asks the others (home network or Tailscale, set once from the computer: SaverReceiver SYNC) for
  * what they hold, and keeps whichever copy of each part was changed last; a save on one TV also tells the others to
  * ask now, and a test or the Quran stream from the phone is passed on at once (tell). Game time and the city stay
@@ -22,7 +22,7 @@ import java.security.MessageDigest;
  * The TVs prove themselves to each other with a shared random key; the phone's PIN is not involved.
  */
 final class ControlSync {
-    static final String[] SECTIONS = {"tasks", "reminders", "family", "sleep", "display", "series", "bedtime", "wird", "screens", "tmdb", "message", "guest"};
+    static final String[] SECTIONS = {"tasks", "reminders", "family", "sleep", "display", "series", "bedtime", "wird", "screens", "tmdb", "message", "guest", "menu"};
 
     private ControlSync() {}
 

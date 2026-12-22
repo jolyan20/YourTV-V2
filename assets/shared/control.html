@@ -28,6 +28,9 @@
   body:not(.multi) .tv-row{display:none}
   .tvtag{color:var(--gold);font-size:.85em}
   .tests{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tg{font-size:14px;color:var(--dim);margin:14px 0 6px;font-weight:500}
+  .tab-order{list-style:none;padding:0;margin:0} .tab-order li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .tab-order li .t{flex:1} .tab-order button{width:42px;padding:6px 0;margin:0} .tab-order button[disabled]{opacity:.3}
   button{font:inherit;cursor:pointer}
   .main{width:100%;margin-top:12px;background:var(--gold);color:#1a1208;border:0;border-radius:12px;padding:12px;font-weight:600}
   .ghost{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 12px}
@@ -124,6 +127,44 @@
     <div class="card"><h2>💊 تذكيرات اليوم</h2><ul id="home-rem"></ul></div>
     <div class="card"><h2>✅ مهامي</h2><ul id="home-tasks"></ul></div>
     <div class="card"><h2>🎂 أقرب مناسبة</h2><div id="home-fam" class="muted"></div></div>
+    <div class="card">
+      <h2>↕️ ترتيب القائمة</h2>
+      <p class="muted">رتّب أزرار القائمة اللي فوق كما تحب. الترتيب واحد لكل الجوالات، ومحفوظ في التلفزيونين.</p>
+      <ul id="tab-order" class="tab-order"></ul>
+      <button class="ghost" style="width:100%;margin-top:8px" onclick="resetTabOrder()">↺ الترتيب الأصلي</button>
+    </div>
+  </section>
+
+  <section id="s-tests">
+    <div class="card">
+      <h2>🧪 الاختبارات</h2>
+      <p class="muted">كل زر يشغّل الميزة الآن على كل التلفزيونات بدون انتظار وقتها، بالإعدادات المحفوظة. تظهر خلال ١٠ ثوانٍ، وكل اختبار ينتهي من نفسه بعد دقيقة أو أقل.</p>
+      <h3 class="tg">🕌 الصلاة والقرآن</h3>
+      <div class="tests">
+        <button class="ghost" onclick="runTest('adhan')">🕌 الأذان</button>
+        <button class="ghost" onclick="runTest('friday')">🕋 بث الحرم (٤٥ ثانية)</button>
+      </div>
+      <h3 class="tg">🔔 التنبيهات</h3>
+      <div class="tests">
+        <button class="ghost" onclick="testMessage()">💬 رسالة على الشاشة (٣٠ ثانية)</button>
+        <button class="ghost" onclick="runTest('overlay')">📺 التنبيه فوق التطبيقات</button>
+        <button class="ghost" onclick="runTest('weather')">🌪️ تنبيه الأرصاد</button>
+        <button class="ghost" onclick="runTest('chime')">🔔 صوت المهام</button>
+        <button class="ghost" onclick="runTest('soft')">🎵 التنبيه الناعم</button>
+      </div>
+      <h3 class="tg">⚽ المباريات</h3>
+      <div class="tests">
+        <button class="ghost" onclick="runTest('hour')">⏰ قبل المباراة بساعة</button>
+        <button class="ghost" onclick="runTest('kickoff')">⚽ بداية مباراة فريقك</button>
+        <button class="ghost" onclick="runTest('whistle')">📣 صوت الصافرة</button>
+      </div>
+      <h3 class="tg">🎬 المسلسلات</h3>
+      <div class="tests">
+        <button class="ghost" onclick="runTest('series')">🎬 حلقة مسلسل جديدة</button>
+      </div>
+      <button class="ghost danger" style="width:100%;margin-top:12px" onclick="runTest('stop')">⏹ إيقاف كل الاختبارات</button>
+      <p id="test-status" class="muted"></p>
+    </div>
   </section>
 
   <section id="s-remote">
@@ -302,24 +343,6 @@
       <button class="main" onclick="saveDisplay()">حفظ إعدادات الشاشة</button>
     </div>
     <div class="card">
-      <h2>🧪 تجربة الميزات</h2>
-      <p class="muted">كل زر يشغّل الميزة الآن على كل التلفزيونات بدون انتظار وقتها، بالإعدادات المحفوظة (احفظ أي تغيير أولاً). التنبيهات التجريبية تختفي بعد دقيقة، و«إيقاف الاختبار» يوقفها كلها فوراً.</p>
-      <div class="tests">
-        <button class="ghost" onclick="runTest('adhan')">🕌 الأذان</button>
-        <button class="ghost" onclick="runTest('kickoff')">⚽ بداية مباراة فريقك</button>
-        <button class="ghost" onclick="runTest('hour')">⏰ قبل المباراة بساعة</button>
-        <button class="ghost" onclick="runTest('whistle')">📣 صوت الصافرة</button>
-        <button class="ghost" onclick="runTest('chime')">🔔 تنبيه المهام</button>
-        <button class="ghost" onclick="runTest('soft')">🎵 التنبيه الناعم</button>
-        <button class="ghost" onclick="runTest('weather')">🌪️ تنبيه الغبار</button>
-        <button class="ghost" onclick="runTest('overlay')">📺 التنبيه فوق التطبيقات</button>
-        <button class="ghost" onclick="runTest('friday')">🕋 بث الحرم (٤٥ ثانية)</button>
-        <button class="ghost" onclick="runTest('series')">🎬 حلقة مسلسل جديدة</button>
-      </div>
-      <button class="ghost danger" style="width:100%;margin-top:8px" onclick="runTest('stop')">⏹ إيقاف الاختبار</button>
-      <p id="test-status" class="muted"></p>
-    </div>
-    <div class="card">
       <h2>📥 استيراد من تلفزيون ثاني</h2>
       <p class="muted">بعد تثبيت التطبيق من جديد: يسحب هذا التلفزيون كل البيانات من تلفزيون ثاني في البيت (المهام والتذكيرات والمناسبات والشاشات والنجوم والمسلسلات والإعدادات والمدينة والفرق). وإذا كان الثاني محدّث بعد، ينربطون للمزامنة.</p>
       <button class="ghost" onclick="findTvs()">🔍 ابحث عن التلفزيونات</button>
@@ -493,7 +516,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const TABS = [['home','🏠 الرئيسية'],['remote','🕹️ الريموت'],['video','🎞️ فيديو الأذان'],['screens','👥 الشاشات'],['message','💬 رسالة'],['tasks','✅ مهامي'],['reminders','💊 تذكيرات'],['family','🎂 مناسبات'],['wird','📖 الورد'],['game','🎮 اللعب'],['series','🎬 مسلسلاتي'],['alarm','⏰ المنبه'],['report','📊 التقرير'],['sleep','🌙 النوم'],['screen','🖥️ الشاشة']];
+const TABS = [['home','🏠 الرئيسية'],['remote','🕹️ الريموت'],['video','🎞️ فيديو الأذان'],['screens','👥 الشاشات'],['message','💬 رسالة'],['tasks','✅ مهامي'],['reminders','💊 تذكيرات'],['family','🎂 مناسبات'],['wird','📖 الورد'],['game','🎮 اللعب'],['series','🎬 مسلسلاتي'],['alarm','⏰ المنبه'],['report','📊 التقرير'],['sleep','🌙 النوم'],['screen','🖥️ الشاشة'],['tests','🧪 الاختبارات']];
 const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const PRESETS = ['العشاء جاهز 🍽️','الغداء جاهز','حياكم الله 🌹','وقت النوم 🌙','لا تنسون أغراضكم'];
 const CARDS = [['adhkar','أذكار الصباح والمساء'],['verse','آية اليوم'],['hadith','حديث اليوم'],['wisdom','مختارات'],['summary','ملخص اليوم (الصباح)'],['stars','النجوم (للأطفال)'],['family','مناسبة اليوم (مع الصورة)'],['wird','الورد اليومي'],['tasks','مهامي وتذكيراتي'],['bedtime','وقت النوم'],['series','مسلسلاتي'],['weather','الطقس'],['matches','مباريات فرقك']];
@@ -581,7 +604,7 @@ async function start(){
   const devices=await devicesResponse.json(); $('device-select').innerHTML=devices.map(d=>`<option value="${esc(d.id)}" ${d.id===DEVICE?'selected':''}>${esc(d.name)}</option>`).join('');
   STATE = await api('/api/state');
   $('pinbox').hidden = true; $('app').hidden = false;
-  $('tabs').innerHTML = TABS.map(([k, t]) => `<button data-k="${k}">${t}</button>`).join('');
+  renderTabs();
   $('tabs').onclick = e => { const k = e.target.dataset.k; if(k) openTab(k); };
   openTab(location.hash.slice(1)||localStorage.getItem('tvtab') || 'home');
   $('rem-days').innerHTML = DAYS.map((d, i) => `<label><input type="checkbox" value="${i}" checked>${d}</label>`).join('');
@@ -590,6 +613,32 @@ async function start(){
   render();
   loadPrefs();
   setInterval(async () => { if(document.hidden) return; try{ STATE = await api('/api/state'); render(); }catch(e){} }, 20000);
+}
+// the menu in the household's order, the same on every phone (kept on the TVs: section «menu»; tabs added later go at the end)
+function tabsInOrder(){
+  const o = Array.isArray(STATE && STATE.menu) ? STATE.menu : [];
+  const known = o.map(k => TABS.find(t => t[0] === k)).filter(Boolean);
+  return known.concat(TABS.filter(t => !known.includes(t)));
+}
+function renderTabs(){
+  const list = tabsInOrder(), cur = localStorage.getItem('tvtab') || 'home';
+  renderTabs.last = JSON.stringify(STATE.menu || []);
+  $('tabs').innerHTML = list.map(([k, t]) => `<button data-k="${k}"${k === cur ? ' class="on"' : ''}>${t}</button>`).join('');
+  $('tab-order').innerHTML = list.map(([k, t], i) => `<li><span class="t">${t}</span>`
+    + `<button class="ghost" aria-label="فوق" onclick="moveTab(${i},-1)"${i ? '' : ' disabled'}>▲</button>`
+    + `<button class="ghost" aria-label="تحت" onclick="moveTab(${i},1)"${i < list.length - 1 ? '' : ' disabled'}>▼</button></li>`).join('');
+}
+function moveTab(i, d){
+  const list = tabsInOrder().map(t => t[0]), j = i + d;
+  if(j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  STATE.menu = list; renderTabs(); save('menu', list, true);
+}
+function resetTabOrder(){ STATE.menu = []; renderTabs(); save('menu', [], true); toast('رجع الترتيب الأصلي'); }
+// a sample message on every screen (and over the apps), gone by itself in 30 seconds
+function testMessage(){
+  save('message', {text: 'هذه رسالة تجريبية من لوحة التحكم', sender: 'الاختبارات', style: 'alert', sound: 'auto', until: Date.now() + 30000, at: Date.now()});
+  $('test-status').textContent = 'أُرسلت، تظهر على الشاشات خلال ثوانٍ…';
 }
 function openTab(k){
   if(!TABS.some(t => t[0] === k)) k = 'home';
@@ -648,6 +697,7 @@ async function remoteStatus(apps){
 })();
 
 function render(){
+  if(JSON.stringify(STATE.menu || []) !== renderTabs.last) renderTabs();   // another phone changed the order
   { const gp = document.getElementById('g-perm'); if(gp) gp.style.display = STATE.overlay === false ? 'block' : 'none'; }
   $('quran-state').innerHTML = STATE.quran ? '<span class="on-air">● البث شغّال</span>' : '<span class="off-air">○ البث متوقف</span>';
   const m = STATE.message, live = m && m.text && (!m.until || m.until > Date.now());
