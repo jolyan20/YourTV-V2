@@ -304,3 +304,13 @@ From the [Saudi Photos Hub](https://cc.spa.gov.sa) of the Saudi Press Agency (و
 | `photos/spa-62140.jpg` | شعاب مرجانية بكهوف "أبو مدافع" شمال محافظة جدة | [واس](https://cc.spa.gov.sa/ar/news/62137) |
 | `photos/spa-48758.jpg` | شروق الشمس في المملكة العربية السعودية | [واس](https://cc.spa.gov.sa/ar/news/48756) |
 | `photos/spa-48750.jpg` | غروب الشمس خلف نافورة جدة غربي المملكة العربية السعودية | [واس](https://cc.spa.gov.sa/ar/news/48748) |
+| `photos/spa-28158.jpg` | المسار الأصفر من قطار الرياض | [واس](https://cc.spa.gov.sa/ar/news/28156) |
+| `photos/spa-48716.jpg` | غروب الشمس من شواطئ الحميضة في محافظة حقل | [واس](https://cc.spa.gov.sa/ar/news/48714) |
+| `photos/spa-28132.jpg` | العجلة الدوارة في منطقة وندر جاردن بموسم الرياض | [واس](https://cc.spa.gov.sa/ar/news/28130) |
+| `photos/spa-48698.jpg` | قمر عملاق في سماء السعودية | [واس](https://cc.spa.gov.sa/ar/news/48696) |
+| `photos/spa-48708.jpg` | عبور قارب لحظة غروب الشمس في محافظة جدة | [واس](https://cc.spa.gov.sa/ar/news/48706) |
+| `photos/spa-28112.jpg` | بوليفارد الرياض | [واس](https://cc.spa.gov.sa/ar/news/28110) |
+| `photos/spa-28088.jpg` | أحد مسارات قطار الرياض | [واس](https://cc.spa.gov.sa/ar/news/28086) |
+| `photos/spa-28150.jpg` | تلفريك بوليفارد وورلد | [واس](https://cc.spa.gov.sa/ar/news/28148) |
+| `photos/spa-27442.jpg` | جامع الإمام تركي بن عبدالله في الرياض | [واس](https://cc.spa.gov.sa/ar/news/27440) |
+| `photos/spa-28146.jpg` | فيا رياض | [واس](https://cc.spa.gov.sa/ar/news/28144) |
